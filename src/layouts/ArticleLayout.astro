@@ -1,0 +1,156 @@
+---
+import { ArrowLeft, ArrowRight, CalendarDays, Clock3 } from '@lucide/astro';
+import BaseLayout from './BaseLayout.astro';
+import { formatDate, getReadingTime, type BlogEntry } from '../lib/content';
+import { siteConfig } from '../data/site';
+
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  entry: BlogEntry;
+  headings: Heading[];
+  previous?: BlogEntry;
+  next?: BlogEntry;
+}
+
+const { entry, headings, previous, next } = Astro.props;
+const { title, description, category, pubDate, updatedDate, tags, cover, coverAlt } = entry.data;
+const readingTime = getReadingTime(entry.body);
+const tocItems = headings.filter((heading) => heading.depth === 2);
+const articleJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: title,
+  description,
+  datePublished: pubDate.toISOString(),
+  dateModified: (updatedDate ?? pubDate).toISOString(),
+  inLanguage: siteConfig.language,
+  author: {
+    '@type': 'Person',
+    name: siteConfig.author.name,
+  },
+  mainEntityOfPage: new URL(`/blog/${entry.data.slug}/`, Astro.site).toString(),
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  image={cover ?? '/images/og-default.png'}
+  imageAlt={coverAlt ?? title}
+  type="article"
+>
+  <script
+    slot="head"
+    type="application/ld+json"
+    set:html={JSON.stringify(articleJsonLd).replace(/</g, '\\u003c')}
+  />
+
+  <article class="article-page">
+    <header class="article-hero">
+      <div class="container article-hero__inner">
+        <div class="article-hero__copy">
+          <nav class="breadcrumb" aria-label="面包屑">
+            <a href="/categories/">分类</a>
+            <span aria-hidden="true">/</span>
+            <span>{category}</span>
+          </nav>
+          <div class="article-hero__badges">
+            <span class={`category-badge category--${category.toLowerCase()}`}>{category}</span>
+            {updatedDate && <span class="updated-badge">已更新</span>}
+          </div>
+          <h1>{title}</h1>
+          <p class="article-hero__description">{description}</p>
+          <div class="article-hero__meta">
+            <span>
+              <CalendarDays size={17} aria-hidden="true" />
+              <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+            </span>
+            <span>
+              <Clock3 size={17} aria-hidden="true" />
+              约 {readingTime} 分钟
+            </span>
+          </div>
+        </div>
+
+        {
+          cover && (
+            <figure class="article-hero__cover">
+              <img
+                src={cover}
+                alt={coverAlt ?? ''}
+                width="1200"
+                height="720"
+                loading="eager"
+                decoding="async"
+              />
+            </figure>
+          )
+        }
+      </div>
+    </header>
+
+    <div class="container article-shell">
+      <div class="article-content">
+        <slot />
+      </div>
+
+      <aside class="article-sidebar" aria-label="文章信息">
+        {
+          tocItems.length > 0 && (
+            <nav class="toc">
+              <p class="toc__title">文章目录</p>
+              <ol>
+                {tocItems.map((heading) => (
+                  <li class:list={[{ 'toc__item--nested': heading.depth === 3 }]}>
+                    <a href={`#${heading.slug}`}>{heading.text}</a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )
+        }
+
+        <div class="article-tags">
+          <p class="toc__title">标签</p>
+          <div>
+            {tags.map((tag) => <span>{tag}</span>)}
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <nav class="container article-pagination" aria-label="相邻文章">
+      {
+        previous ? (
+          <a class="article-pagination__item" href={`/blog/${previous.data.slug}/`}>
+            <span class="article-pagination__label">
+              <ArrowLeft size={16} aria-hidden="true" />
+              上一篇
+            </span>
+            <strong>{previous.data.title}</strong>
+          </a>
+        ) : (
+          <span />
+        )
+      }
+      {
+        next ? (
+          <a class="article-pagination__item article-pagination__item--next" href={`/blog/${next.data.slug}/`}>
+            <span class="article-pagination__label">
+              下一篇
+              <ArrowRight size={16} aria-hidden="true" />
+            </span>
+            <strong>{next.data.title}</strong>
+          </a>
+        ) : (
+          <span />
+        )
+      }
+    </nav>
+  </article>
+</BaseLayout>

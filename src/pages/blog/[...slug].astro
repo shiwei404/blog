@@ -1,0 +1,31 @@
+---
+import { getCollection, render } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { isPublished, sortByDate, type BlogEntry } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const posts = sortByDate((await getCollection('blog')).filter(isPublished));
+
+  return posts.map((entry, index) => ({
+    params: { slug: entry.data.slug },
+    props: {
+      entry,
+      previous: posts[index + 1] as BlogEntry | undefined,
+      next: posts[index - 1] as BlogEntry | undefined,
+    },
+  }));
+}
+
+interface Props {
+  entry: BlogEntry;
+  previous?: BlogEntry;
+  next?: BlogEntry;
+}
+
+const { entry, previous, next } = Astro.props;
+const { Content, headings } = await render(entry);
+---
+
+<ArticleLayout entry={entry} headings={headings} previous={previous} next={next}>
+  <Content />
+</ArticleLayout>

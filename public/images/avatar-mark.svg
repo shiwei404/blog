@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="368" height="368" viewBox="0 0 368 368" role="img" aria-labelledby="title desc">
+  <title id="title">Jianchi monogram</title>
+  <desc id="desc">A blue geometric avatar with a white J letter and yellow star.</desc>
+  <rect width="368" height="368" rx="64" fill="#eaf4ff"/>
+  <path d="M42 42h284v284H42z" rx="44" fill="#3987d8" stroke="#172d4e" stroke-width="8"/>
+  <path d="M92 288V80h184v208z" fill="none" stroke="#8cc4f2" stroke-width="4" stroke-dasharray="12 12"/>
+  <path d="M139 104h56v139c0 39-20 58-58 58-11 0-24-3-34-8l14-39c5 2 10 4 15 4 10 0 15-6 15-17V104z" fill="#fff"/>
+  <circle cx="274" cy="94" r="28" fill="#ffe500" stroke="#172d4e" stroke-width="8"/>
+  <path d="M68 319l50-50M250 319l50-50" stroke="#e94b4b" stroke-width="12" stroke-linecap="round"/>
+</svg>

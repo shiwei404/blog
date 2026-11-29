@@ -1,0 +1,57 @@
+---
+import { ArrowUpRight, Clock3 } from '@lucide/astro';
+import type { BlogEntry } from '../lib/content';
+import { formatDate, getReadingTime } from '../lib/content';
+
+interface Props {
+  entry: BlogEntry;
+  index?: number;
+}
+
+const { entry, index = 0 } = Astro.props;
+const readingTime = getReadingTime(entry.body);
+const href = `/blog/${entry.data.slug}/`;
+const categoryClass = `category--${entry.data.category.toLowerCase()}`;
+const searchText = [
+  entry.data.title,
+  entry.data.description,
+  entry.data.category,
+  ...entry.data.tags,
+].join(' ');
+---
+
+<article
+  class="article-card"
+  data-category={entry.data.category}
+  data-search={searchText}
+>
+  <a class="article-card__link" href={href} aria-label={`阅读《${entry.data.title}》`}>
+    <div class="article-card__topline">
+      <span class={`category-badge ${categoryClass}`}>{entry.data.category}</span>
+      <span class="article-card__number">{String(index + 1).padStart(2, '0')}</span>
+    </div>
+
+    <div class="article-card__body">
+      <h2>{entry.data.title}</h2>
+      <p>{entry.data.description}</p>
+    </div>
+
+    <div class="article-card__tags" aria-label="文章标签">
+      {entry.data.tags.slice(0, 3).map((tag) => <span>{tag}</span>)}
+    </div>
+
+    <div class="article-card__footer">
+      <div class="article-card__meta">
+        <time datetime={entry.data.pubDate.toISOString()}>{formatDate(entry.data.pubDate)}</time>
+        <span aria-hidden="true">·</span>
+        <span>
+          <Clock3 size={14} aria-hidden="true" />
+          {readingTime} 分钟
+        </span>
+      </div>
+      <span class="article-card__arrow" aria-hidden="true">
+        <ArrowUpRight size={18} />
+      </span>
+    </div>
+  </a>
+</article>

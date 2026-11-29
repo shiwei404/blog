@@ -1,0 +1,52 @@
+---
+import { ArrowUpRight, CodeXml } from '@lucide/astro';
+import { siteConfig } from '../data/site';
+
+const year = new Intl.DateTimeFormat('zh-CN', {
+  year: 'numeric',
+  timeZone: siteConfig.timeZone,
+}).format(new Date());
+---
+
+<footer class="site-footer">
+  <div class="container site-footer__main">
+    <div>
+      <a class="brand brand--footer" href="/">
+        <span class="brand__mark" aria-hidden="true">J</span>
+        <span>{siteConfig.brand}</span>
+      </a>
+      <p class="site-footer__intro">
+        记录技术，探索更多可能。把学习过程与工程实践留在可检索的文字里。
+      </p>
+    </div>
+
+    <div class="site-footer__links">
+      <p class="footer-label">浏览</p>
+      {
+        siteConfig.navigation.map((item) => (
+          <a href={item.href}>
+            {item.label}
+            <ArrowUpRight size={15} aria-hidden="true" />
+          </a>
+        ))
+      }
+    </div>
+
+    <div class="site-footer__links">
+      <p class="footer-label">站点</p>
+      <a href={siteConfig.social.githubUrl} target="_blank" rel="noopener noreferrer">
+        <CodeXml size={15} aria-hidden="true" />
+        GitHub
+      </a>
+      <a href="/sitemap-index.xml">
+        <ArrowUpRight size={15} aria-hidden="true" />
+        站点地图
+      </a>
+    </div>
+  </div>
+
+  <div class="container site-footer__bottom">
+    <p>© {year} Jianchi Blog</p>
+    <p>静态生成 · 简体中文 · 中国标准时间</p>
+  </div>
+</footer>

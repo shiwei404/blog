@@ -1,0 +1,71 @@
+---
+import { SearchX } from '@lucide/astro';
+import { getCollection } from 'astro:content';
+import ArticleCard from '../../components/ArticleCard.astro';
+import CategoryFilter from '../../components/CategoryFilter.astro';
+import SearchBox from '../../components/SearchBox.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { categorySummary, isPublished, sortByDate } from '../../lib/content';
+
+const posts = sortByDate((await getCollection('blog')).filter(isPublished));
+const categories = categorySummary(posts);
+---
+
+<BaseLayout
+  title="文章分类"
+  description="按网络安全、Linux、Docker、开发与数据库浏览 Jianchi 的技术文章，或通过关键词快速搜索。"
+>
+  <header class="page-hero">
+    <div class="container page-hero__inner">
+      <div>
+        <p class="eyebrow">ARTICLE INDEX</p>
+        <h1>分类与检索</h1>
+        <p>从主题进入，或直接搜索你关心的技术关键词。</p>
+      </div>
+      <div class="page-hero__stamp" aria-hidden="true">
+        <span>{String(posts.length).padStart(2, '0')}</span>
+        <small>ARTICLES</small>
+      </div>
+    </div>
+  </header>
+
+  <section class="container category-section">
+    <div
+      class="filter-page"
+      data-filter-page
+      data-filter-items=".article-card"
+    >
+      <div class="filter-toolbar">
+        <SearchBox
+          id="article-search"
+          label="搜索文章"
+          placeholder="搜索文章标题、标签或关键词..."
+        />
+        <p class="result-count" data-result-count aria-live="polite">显示 {posts.length} 项</p>
+      </div>
+
+      <CategoryFilter items={categories} allCount={posts.length} label="文章分类筛选" />
+
+      <div class="article-grid article-grid--index">
+        {posts.map((entry, index) => <ArticleCard entry={entry} index={index} />)}
+      </div>
+
+      <div class="empty-state" data-empty-state hidden>
+        <span class="empty-state__icon">
+          <SearchX size={28} aria-hidden="true" />
+        </span>
+        <h2>没有找到匹配的文章</h2>
+        <p>换一个关键词或分类再试试，已有文章仍然保留在列表里。</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { initGridFilters } from '../../scripts/grid-filter';
+
+  initGridFilters({
+    pageSelector: '[data-filter-page]',
+    itemSelector: '[data-filter-items] .article-card',
+  });
+</script>

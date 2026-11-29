@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">Docker layers illustration</title>
+  <desc id="desc">Three dimensional blue containers arranged in layers with yellow labels.</desc>
+  <rect width="1200" height="720" fill="#eaf4ff"/>
+  <path d="M0 590c170-80 330-68 505-10s360 58 695-24v164H0z" fill="#d8eafa"/>
+  <g transform="translate(240 158)" stroke="#172d4e" stroke-width="5" stroke-linejoin="round">
+    <path d="M0 176L244 82l246 94-246 96z" fill="#3987d8"/>
+    <path d="M0 176v166l244 98V272z" fill="#1f6db8"/>
+    <path d="M490 176v166l-246 98V272z" fill="#285f95"/>
+    <path d="M244 82L0 176l244 96 246-96z" fill="#66a8e5"/>
+    <path d="M0 276l244 96V272L0 176z" fill="#1f6db8"/>
+    <path d="M490 276l-246 96V272l246-96z" fill="#285f95"/>
+  </g>
+  <g transform="translate(594 126) rotate(7)">
+    <rect width="242" height="72" rx="18" fill="#ffe500" stroke="#172d4e" stroke-width="5"/>
+    <rect x="24" y="26" width="130" height="20" rx="10" fill="#172d4e"/>
+  </g>
+  <g transform="translate(122 470) rotate(-5)">
+    <rect width="230" height="70" rx="18" fill="#fff" stroke="#172d4e" stroke-width="5"/>
+    <rect x="24" y="25" width="118" height="20" rx="10" fill="#3987d8"/>
+  </g>
+  <circle cx="940" cy="390" r="42" fill="#e94b4b" stroke="#172d4e" stroke-width="5"/>
+  <path d="M914 390h52M940 364v52" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+</svg>

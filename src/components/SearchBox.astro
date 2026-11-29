@@ -1,0 +1,28 @@
+---
+import { Search, X } from '@lucide/astro';
+
+interface Props {
+  id: string;
+  label: string;
+  placeholder: string;
+  hint?: string;
+}
+
+const { id, label, placeholder, hint } = Astro.props;
+---
+
+<div class="search-box">
+  <label class="sr-only" for={id}>{label}</label>
+  <Search class="search-box__icon" size={20} stroke-width={2} aria-hidden="true" />
+  <input
+    id={id}
+    type="search"
+    placeholder={placeholder}
+    autocomplete="off"
+    data-search-input
+  />
+  <button class="search-box__clear" type="button" aria-label="清空搜索" data-search-clear hidden>
+    <X size={17} aria-hidden="true" />
+  </button>
+  {hint && <span class="search-box__hint">{hint}</span>}
+</div>

@@ -1,0 +1,106 @@
+name: Build and Deploy
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    name: Build and deploy static site
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PUBLIC_GITHUB_URL: ${{ vars.PUBLIC_GITHUB_URL }}
+      PUBLIC_EMAIL: ${{ vars.PUBLIC_EMAIL }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.4
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Type check
+        run: pnpm check
+
+      - name: Build
+        run: pnpm build
+
+      - name: Configure SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Upload versioned release
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          SSH_PORT="${DEPLOY_PORT:-22}"
+          REMOTE_ROOT="/var/www/jianchi-blog"
+          RELEASE="$REMOTE_ROOT/releases/$GITHUB_SHA"
+
+          ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" \
+            -o IdentitiesOnly=yes -o BatchMode=yes \
+            "$DEPLOY_USER@$DEPLOY_HOST" \
+            "mkdir -p '$RELEASE'"
+
+          rsync -az --delete \
+            -e "ssh -i ~/.ssh/deploy_key -p $SSH_PORT -o IdentitiesOnly=yes -o BatchMode=yes" \
+            dist/ "$DEPLOY_USER@$DEPLOY_HOST:$RELEASE/"
+
+      - name: Activate release and prune old versions
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          SSH_PORT="${DEPLOY_PORT:-22}"
+          REMOTE_ROOT="/var/www/jianchi-blog"
+          RELEASE="$REMOTE_ROOT/releases/$GITHUB_SHA"
+          NEXT_LINK="$REMOTE_ROOT/current.$GITHUB_SHA.next"
+
+          ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" \
+            -o IdentitiesOnly=yes -o BatchMode=yes \
+            "$DEPLOY_USER@$DEPLOY_HOST" \
+            "set -euo pipefail
+             test -f '$RELEASE/index.html'
+             ln -sfn '$RELEASE' '$NEXT_LINK'
+             mv -Tf '$NEXT_LINK' '$REMOTE_ROOT/current'
+             find '$REMOTE_ROOT/releases' -mindepth 1 -maxdepth 1 -type d \
+               -printf '%T@ %p\\0' \
+               | sort -zrn \
+               | tail -z -n +6 \
+               | cut -z -d' ' -f2- \
+               | xargs -0 -r rm -rf"

@@ -1,0 +1,73 @@
+---
+import {
+  ArrowUpRight,
+  Binary,
+  Braces,
+  FileText,
+  Globe,
+  KeyRound,
+  Link2,
+  Network,
+  Regex,
+  Wrench,
+} from '@lucide/astro';
+import type { Tool } from '../data/tools';
+
+interface Props {
+  tool: Tool;
+}
+
+const { tool } = Astro.props;
+
+const iconMap = {
+  binary: Binary,
+  link: Link2,
+  braces: Braces,
+  key: KeyRound,
+  regex: Regex,
+  globe: Globe,
+  wrench: Wrench,
+  markdown: FileText,
+  dns: Network,
+};
+
+const Icon = iconMap[tool.icon];
+const categoryClass = `tool-category--${tool.category}`;
+const searchText = [
+  tool.name,
+  tool.description,
+  tool.category,
+  ...tool.tags,
+].join(' ');
+---
+
+<a
+  class:list={['tool-card', { 'tool-card--featured': tool.featured }]}
+  href={tool.url}
+  target="_blank"
+  rel="noopener noreferrer"
+  data-category={tool.category}
+  data-search={searchText}
+  aria-label={`打开 ${tool.name}（新窗口）`}
+>
+  <div class="tool-card__topline">
+    <span class="tool-card__icon">
+      <Icon size={24} stroke-width={1.8} aria-hidden="true" />
+    </span>
+    <span class={`tool-card__category ${categoryClass}`}>{tool.category}</span>
+  </div>
+
+  <div class="tool-card__body">
+    <h2>{tool.name}</h2>
+    <p>{tool.description}</p>
+  </div>
+
+  <div class="tool-card__tags">
+    {tool.tags.map((tag) => <span>{tag}</span>)}
+  </div>
+
+  <span class="tool-card__action">
+    打开网站
+    <ArrowUpRight size={17} aria-hidden="true" />
+  </span>
+</a>

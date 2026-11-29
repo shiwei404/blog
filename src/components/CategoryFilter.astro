@@ -1,0 +1,32 @@
+---
+interface FilterItem {
+  name: string;
+  count: number;
+}
+
+interface Props {
+  items: FilterItem[];
+  allLabel?: string;
+  allCount: number;
+  label: string;
+}
+
+const { items, allLabel = '全部', allCount, label } = Astro.props;
+const allItems = [{ name: allLabel, count: allCount }, ...items];
+---
+
+<div class="filter-row" data-filter-row aria-label={label}>
+  {
+    allItems.map((item, index) => (
+      <button
+        class:list={['filter-chip', { 'is-active': index === 0 }]}
+        type="button"
+        data-filter-value={index === 0 ? 'all' : item.name}
+        aria-pressed={index === 0 ? 'true' : 'false'}
+      >
+        <span>{item.name}</span>
+        <span class="filter-chip__count">{item.count}</span>
+      </button>
+    ))
+  }
+</div>

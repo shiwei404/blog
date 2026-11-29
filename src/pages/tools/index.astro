@@ -1,0 +1,74 @@
+---
+import { Command, SearchX } from '@lucide/astro';
+import CategoryFilter from '../../components/CategoryFilter.astro';
+import SearchBox from '../../components/SearchBox.astro';
+import ToolCard from '../../components/ToolCard.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { toolCategories, tools } from '../../data/tools';
+
+const categoryItems = toolCategories
+  .filter((category) => category !== '全部')
+  .map((category) => ({
+    name: category,
+    count: tools.filter((tool) => tool.category === category).length,
+  }));
+---
+
+<BaseLayout
+  title="技术工具"
+  description="Jianchi 常用的开发、编解码、网络与安全工具集合，支持关键词搜索和分类筛选。"
+>
+  <header class="page-hero page-hero--tools">
+    <div class="container page-hero__inner">
+      <div>
+        <p class="eyebrow">UTILITY DESK</p>
+        <h1>技术工具箱</h1>
+        <p>把高频使用的小工具放在一处，少一次搜索，多一点专注。</p>
+      </div>
+      <div class="tool-command" aria-hidden="true">
+        <Command size={24} />
+        <span>QUICK ACCESS</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="container tools-section">
+    <div
+      class="filter-page"
+      data-filter-page
+      data-filter-items=".tool-card"
+    >
+      <div class="filter-toolbar">
+        <SearchBox
+          id="tool-search"
+          label="搜索工具"
+          placeholder="搜索工具名称、用途或标签..."
+        />
+        <p class="result-count" data-result-count aria-live="polite">显示 {tools.length} 项</p>
+      </div>
+
+      <CategoryFilter items={categoryItems} allCount={tools.length} label="工具分类筛选" />
+
+      <div class="tool-grid">
+        {tools.map((tool) => <ToolCard tool={tool} />)}
+      </div>
+
+      <div class="empty-state" data-empty-state hidden>
+        <span class="empty-state__icon">
+          <SearchX size={28} aria-hidden="true" />
+        </span>
+        <h2>暂时没有匹配的工具</h2>
+        <p>尝试更换分类或搜索词，清空搜索后会恢复全部工具。</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { initGridFilters } from '../../scripts/grid-filter';
+
+  initGridFilters({
+    pageSelector: '[data-filter-page]',
+    itemSelector: '[data-filter-items] .tool-card',
+  });
+</script>

@@ -1,0 +1,94 @@
+---
+import { Menu, X } from '@lucide/astro';
+import { siteConfig } from '../data/site';
+
+const pathname = Astro.url.pathname;
+const isActive = (href: string) =>
+  href === '/' ? pathname === '/' : pathname.startsWith(href);
+---
+
+<header class="site-header" data-site-header>
+  <div class="container site-header__inner">
+    <a class="brand" href="/" aria-label="Jianchi Blog 首页">
+      <span class="brand__mark" aria-hidden="true">J</span>
+      <span>{siteConfig.brand}</span>
+    </a>
+
+    <div class="site-header__actions">
+      <nav class="site-nav" aria-label="主导航" data-site-nav>
+        {
+          siteConfig.navigation.map((item) => (
+            <a
+              class:list={['site-nav__link', { 'is-active': isActive(item.href) }]}
+              href={item.href}
+              aria-current={isActive(item.href) ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          ))
+        }
+      </nav>
+
+      <button
+        class="menu-toggle"
+        type="button"
+        aria-label="打开导航菜单"
+        aria-expanded="false"
+        aria-controls="mobile-navigation"
+        data-menu-toggle
+      >
+        <Menu class="menu-toggle__open" size={22} stroke-width={2.2} aria-hidden="true" />
+        <X class="menu-toggle__close" size={22} stroke-width={2.2} aria-hidden="true" />
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-nav" id="mobile-navigation" data-mobile-nav hidden>
+    <nav class="container mobile-nav__inner" aria-label="移动端导航">
+      {
+        siteConfig.navigation.map((item, index) => (
+          <a
+            class:list={['mobile-nav__link', { 'is-active': isActive(item.href) }]}
+            href={item.href}
+            aria-current={isActive(item.href) ? 'page' : undefined}
+          >
+            <span>{String(index + 1).padStart(2, '0')}</span>
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-site-header]');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const mobileNav = document.querySelector<HTMLElement>('[data-mobile-nav]');
+
+  if (header && toggle && mobileNav) {
+    const setOpen = (open: boolean) => {
+      header.dataset.menuOpen = String(open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? '关闭导航菜单' : '打开导航菜单');
+      mobileNav.hidden = !open;
+      document.body.classList.toggle('menu-is-open', open);
+    };
+
+    toggle.addEventListener('click', () => {
+      setOpen(toggle.getAttribute('aria-expanded') !== 'true');
+    });
+
+    mobileNav.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => setOpen(false));
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') setOpen(false);
+    });
+
+    window.matchMedia('(min-width: 761px)').addEventListener('change', (event) => {
+      if (event.matches) setOpen(false);
+    });
+  }
+</script>
